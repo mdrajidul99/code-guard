@@ -31,12 +31,12 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
   const ecosystemLinks = [
     {
       label: isBn ? 'অফিশিয়াল ওয়েবসাইট ও অ্যাপ হাব' : 'Official Website & App Hub',
-      href: 'https://mrs-engineersbd.blogspot.com/',
+      href: 'https://www.mrsengbd.com/',
       icon: <Globe className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />,
     },
     {
       label: 'QR Code Tools',
-      href: 'https://qr-code-tools.2bd.net/',
+      href: 'https://qr-code-tools.mrsengbd.com/',
       icon: <QrCode className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />,
     },
     {
@@ -87,7 +87,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               {isBn ? 'নির্মাতা ও পরিচালনায়: ' : 'Developed & Maintained by '}
               <a
-                href="https://mrs-engineersbd.blogspot.com/"
+                href="https://www.mrsengbd.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-slate-800 dark:text-slate-200 font-semibold hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors underline decoration-cyan-500/40 underline-offset-2"

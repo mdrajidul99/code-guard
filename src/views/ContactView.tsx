@@ -69,7 +69,7 @@ export const ContactView: React.FC<ContactViewProps> = () => {
                 </div>
                 <div className="flex flex-col gap-2 text-xs">
                   <a
-                    href="https://mrs-engineersbd.blogspot.com/"
+                    href="https://www.mrsengbd.com/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
@@ -79,7 +79,7 @@ export const ContactView: React.FC<ContactViewProps> = () => {
                     <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
                   </a>
                   <a
-                    href="https://qr-code-tools.2bd.net/"
+                    href="https://qr-code-tools.mrsengbd.com/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"

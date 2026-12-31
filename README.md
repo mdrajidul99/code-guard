@@ -3,7 +3,7 @@
 > A browser-based code protection, minification, obfuscation, formatting, and supported code restoration utility by **MRS Engineers BD**.
 
 [![Deploy CodeGuard to GitHub Pages](https://github.com/mdrajidul99/code-guard/actions/workflows/deploy.yml/badge.svg)](https://github.com/mdrajidul99/code-guard/actions/workflows/deploy.yml)
-[![Live Site](https://img.shields.io/badge/Live_Site-CodeGuard-0284c7)](https://code-guard.2bd.net/)
+[![Live Site](https://img.shields.io/badge/Live_Site-CodeGuard-0284c7)](https://code-guard.mrsengbd.com/)
 
 ---
 
@@ -34,7 +34,7 @@ It provides format-aware code processing pipelines for:
 ## 3. Production Deployment & URLs
 
 - **GitHub Repository**: [https://github.com/mdrajidul99/code-guard](https://github.com/mdrajidul99/code-guard)
-- **Live Production URL**: [https://code-guard.2bd.net/](https://code-guard.2bd.net/)
+- **Live Production URL**: [https://code-guard.mrsengbd.com/](https://code-guard.mrsengbd.com/)
 - **Vite Base Path**: `/code-guard/`
 
 ---
@@ -95,7 +95,7 @@ To enable deployment to GitHub Pages:
 2. Navigate to **Settings** → **Pages** (under Code and automation).
 3. Under **Build and deployment** → **Source**, select **GitHub Actions** (do *not* select "Deploy from a branch").
 4. Push your changes to the `main` branch or manually trigger the workflow from the **Actions** tab using `workflow_dispatch`.
-5. The workflow builds the production bundle and deploys `dist/` directly to `https://code-guard.2bd.net/`.
+5. The workflow builds the production bundle and deploys `dist/` directly to `https://code-guard.mrsengbd.com/`.
 
 ---
 

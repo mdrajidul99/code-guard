@@ -322,7 +322,7 @@ export const HomeView: React.FC<Props> = ({ onNavigate }) => {
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
-              href="https://mrs-engineersbd.blogspot.com/"
+              href="https://www.mrsengbd.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2.5 rounded-lg border border-cyan-600/40 dark:border-cyan-500/40 bg-cyan-50 dark:bg-cyan-950/50 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 text-cyan-800 dark:text-cyan-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
@@ -333,7 +333,7 @@ export const HomeView: React.FC<Props> = ({ onNavigate }) => {
             </a>
 
             <a
-              href="https://qr-code-tools.2bd.net/"
+              href="https://qr-code-tools.mrsengbd.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"

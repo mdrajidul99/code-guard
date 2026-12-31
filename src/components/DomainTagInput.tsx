@@ -28,8 +28,8 @@ export const DomainTagInput: React.FC<DomainTagInputProps> = ({
   const defaultPlaceholder =
     placeholder ||
     (lang === 'bn'
-      ? 'যেমন: mrs-engineersbd.blogspot.com (Enter বা কমা চাপুন)'
-      : 'e.g. mrs-engineersbd.blogspot.com (Press Enter or comma)');
+      ? 'যেমন: www.mrsengbd.com (Enter বা কমা চাপুন)'
+      : 'e.g. www.mrsengbd.com (Press Enter or comma)');
 
   const commitTokens = (rawText: string) => {
     const parts = rawText
