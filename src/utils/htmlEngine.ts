@@ -12,6 +12,7 @@ import {
   wrapModuleBodyForObfuscation,
 } from './jsHelpers.ts';
 import { obfuscateInWorker } from './workerClient.ts';
+import { convertNonAsciiHtmlToEntities } from './utf8Guard.ts';
 
 export interface HtmlProcessResult {
   output: string;
@@ -299,7 +300,7 @@ export async function processHtmlDocument(
   onProgress?.({ stage: 'সম্পন্ন হচ্ছে...', percent: 100 });
 
   return {
-    output: working.trim(),
+    output: convertNonAsciiHtmlToEntities(working.trim()),
     scriptsObfuscated,
     cssHidden,
     htmlHidden,

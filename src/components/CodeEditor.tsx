@@ -63,7 +63,21 @@ export const CodeEditor: React.FC<Props> = ({
     }
 
     try {
-      const content = await file.text();
+      let rawContent: string;
+      if (typeof file.arrayBuffer === 'function' && typeof TextDecoder !== 'undefined') {
+        const buffer = await file.arrayBuffer();
+        rawContent = new TextDecoder('utf-8', { fatal: false, ignoreBOM: false }).decode(buffer);
+      } else if (typeof file.text === 'function') {
+        rawContent = await file.text();
+      } else {
+        rawContent = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result ?? ''));
+          reader.onerror = () => reject(reader.error || new Error('File read failed'));
+          reader.readAsText(file, 'UTF-8');
+        });
+      }
+      const content = rawContent.replace(/^\uFEFF/, '');
       if (onChange) {
         onChange(content);
       }

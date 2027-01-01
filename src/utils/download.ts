@@ -38,7 +38,9 @@ export function downloadFile(
   if (!content) return false;
   try {
     const sanitizedName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const cleanContent = content.replace(/^\uFEFF/, '');
+    const utf8Bytes = new TextEncoder().encode(cleanContent);
+    const blob = new Blob([utf8Bytes], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

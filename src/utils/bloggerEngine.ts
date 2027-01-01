@@ -12,6 +12,7 @@ import {
   wrapModuleBodyForObfuscation,
 } from './jsHelpers.ts';
 import { obfuscateInWorker } from './workerClient.ts';
+import { convertNonAsciiHtmlToEntities } from './utf8Guard.ts';
 
 export interface BloggerProcessResult {
   output: string;
@@ -745,7 +746,7 @@ function findTrailingScriptsStartIndex(bodyInner: string): number {
 
   // --- STEP 5: Mandatory XML Validation via DOMParser ---
   onProgress?.({ stage: 'XML ভ্যালিডেশন চেক হচ্ছে...', percent: 96 });
-  const finalOutput = working.trim();
+  const finalOutput = convertNonAsciiHtmlToEntities(working.trim());
   const xmlValidationError = validateBloggerXml(finalOutput);
 
   onProgress?.({ stage: 'সম্পন্ন হচ্ছে...', percent: 100 });

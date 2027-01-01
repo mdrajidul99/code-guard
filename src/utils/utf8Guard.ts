@@ -295,3 +295,224 @@ export function decodeUtf8HelperCalls(code: string): { result: string; count: nu
 
   return { result, count };
 }
+
+const RAW_HTML_SKIP_TAGS = new Set(['script', 'style', 'b:skin', 'b:template-skin']);
+const HTML_ENTITY_RE = /&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]+);/g;
+
+function encodePlainNonAsciiSlice(slice: string): string {
+  if (!NON_ASCII_RE.test(slice)) return slice;
+  let out = '';
+  for (const ch of slice) {
+    const cp = ch.codePointAt(0);
+    if (cp !== undefined && cp > 127 && !(cp >= 0xd800 && cp <= 0xdfff)) {
+      out += `&#${cp};`;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+/**
+ * Converts non-ASCII characters (code point > 127) in a text segment to decimal
+ * numeric HTML/XML entities (&#CODEPOINT;) using full Unicode code points
+ * (for...of + codePointAt(0)), preserving existing entities without double-escaping.
+ */
+function encodeNonAsciiTextToEntities(text: string): string {
+  if (!text || !NON_ASCII_RE.test(text)) return text;
+
+  let result = '';
+  let lastIndex = 0;
+  HTML_ENTITY_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = HTML_ENTITY_RE.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      result += encodePlainNonAsciiSlice(text.slice(lastIndex, match.index));
+    }
+    // Preserve existing HTML/XML entity verbatim (never double-escape)
+    result += match[0];
+    lastIndex = HTML_ENTITY_RE.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    result += encodePlainNonAsciiSlice(text.slice(lastIndex));
+  }
+
+  return result;
+}
+
+function findMarkupTagEnd(
+  source: string,
+  startIdx: number
+): { endIdx: number; isSelfClosing: boolean } | null {
+  let i = startIdx + 1;
+  const len = source.length;
+  let quote: '"' | "'" | null = null;
+
+  while (i < len) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i++;
+      continue;
+    }
+    if (ch === '>') {
+      let j = i - 1;
+      while (j > startIdx && /\s/.test(source[j])) j--;
+      return { endIdx: i + 1, isSelfClosing: source[j] === '/' };
+    }
+    i++;
+  }
+  return null;
+}
+
+/**
+ * Converts non-ASCII characters inside quoted attribute values of an opening tag
+ * (e.g. title, placeholder, aria-label, alt, content) while preserving tag structure
+ * and existing entities.
+ */
+function convertNonAsciiInOpenTag(openTag: string): string {
+  if (!NON_ASCII_RE.test(openTag)) return openTag;
+  let out = '';
+  let i = 0;
+  const len = openTag.length;
+
+  while (i < len) {
+    const ch = openTag[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      const closeIdx = openTag.indexOf(quote, i + 1);
+      if (closeIdx === -1) {
+        out += openTag.slice(i);
+        break;
+      }
+      const attrVal = openTag.slice(i + 1, closeIdx);
+      out += quote + encodeNonAsciiTextToEntities(attrVal) + quote;
+      i = closeIdx + 1;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+
+  return out;
+}
+
+/**
+ * Safely converts non-ASCII characters (Bengali, Arabic, Hindi, symbols, emojis,
+ * flag emojis, surrogate pairs, variation selectors) in outer visible HTML/XML
+ * text and attribute values to decimal numeric entities (&#CODEPOINT;).
+ * Leaves <script>, <style>, <b:skin>, <b:template-skin>, <![CDATA[...]]>,
+ * <!-- ... --> comments, processing instructions, and existing entities untouched.
+ */
+export function convertNonAsciiHtmlToEntities(markup: string): string {
+  if (!markup || !NON_ASCII_RE.test(markup)) return markup;
+
+  let out = '';
+  let pos = 0;
+  const len = markup.length;
+
+  while (pos < len) {
+    const lt = markup.indexOf('<', pos);
+    if (lt === -1) {
+      out += encodeNonAsciiTextToEntities(markup.slice(pos));
+      break;
+    }
+
+    if (lt > pos) {
+      out += encodeNonAsciiTextToEntities(markup.slice(pos, lt));
+    }
+
+    // HTML/XML comment: <!-- ... -->
+    if (markup.startsWith('<!--', lt)) {
+      const endIdx = markup.indexOf('-->', lt + 4);
+      const sliceEnd = endIdx === -1 ? len : endIdx + 3;
+      out += markup.slice(lt, sliceEnd);
+      pos = sliceEnd;
+      continue;
+    }
+
+    // CDATA section: <![CDATA[ ... ]]>
+    if (markup.startsWith('<![CDATA[', lt)) {
+      const endIdx = markup.indexOf(']]>', lt + 9);
+      const sliceEnd = endIdx === -1 ? len : endIdx + 3;
+      out += markup.slice(lt, sliceEnd);
+      pos = sliceEnd;
+      continue;
+    }
+
+    // XML declaration / processing instruction: <?...?>
+    if (markup.startsWith('<?', lt)) {
+      const endIdx = markup.indexOf('?>', lt + 2);
+      const sliceEnd = endIdx === -1 ? len : endIdx + 2;
+      out += markup.slice(lt, sliceEnd);
+      pos = sliceEnd;
+      continue;
+    }
+
+    // Declarations such as <!DOCTYPE ...>
+    if (markup.startsWith('<!', lt)) {
+      const tagEnd = findMarkupTagEnd(markup, lt);
+      const sliceEnd = tagEnd ? tagEnd.endIdx : len;
+      out += markup.slice(lt, sliceEnd);
+      pos = sliceEnd;
+      continue;
+    }
+
+    // Closing tag: </tagName>
+    if (markup[lt + 1] === '/') {
+      const tagEnd = findMarkupTagEnd(markup, lt);
+      const sliceEnd = tagEnd ? tagEnd.endIdx : len;
+      out += markup.slice(lt, sliceEnd);
+      pos = sliceEnd;
+      continue;
+    }
+
+    // Opening or self-closing tag
+    const nameMatch = /^<([a-zA-Z][a-zA-Z0-9:-]*)(?=[\s/>])/.exec(markup.slice(lt, lt + 80));
+    if (!nameMatch) {
+      out += '<';
+      pos = lt + 1;
+      continue;
+    }
+
+    const tagName = nameMatch[1].toLowerCase();
+    const tagEnd = findMarkupTagEnd(markup, lt);
+    if (!tagEnd) {
+      out += markup.slice(lt);
+      break;
+    }
+
+    // Never touch <script>, <style>, <b:skin>, or <b:template-skin> blocks
+    if (RAW_HTML_SKIP_TAGS.has(tagName)) {
+      if (tagEnd.isSelfClosing) {
+        out += markup.slice(lt, tagEnd.endIdx);
+        pos = tagEnd.endIdx;
+        continue;
+      }
+      const closeRe = new RegExp(`</${tagName}\\s*>`, 'gi');
+      closeRe.lastIndex = tagEnd.endIdx;
+      const closeMatch = closeRe.exec(markup);
+      if (closeMatch) {
+        const blockEnd = closeMatch.index + closeMatch[0].length;
+        out += markup.slice(lt, blockEnd);
+        pos = blockEnd;
+        continue;
+      }
+      out += markup.slice(lt);
+      break;
+    }
+
+    out += convertNonAsciiInOpenTag(markup.slice(lt, tagEnd.endIdx));
+    pos = tagEnd.endIdx;
+  }
+
+  return out;
+}
+
