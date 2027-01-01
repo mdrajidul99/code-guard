@@ -112,8 +112,8 @@ export const PrivacyView: React.FC<PrivacyViewProps> = () => {
             <div className="font-semibold text-slate-900 dark:text-slate-200">MRS Engineers BD</div>
             <div className="text-slate-600 dark:text-slate-400 mt-1">
               {isBn ? 'ইমেইল: ' : 'Email: '}
-              <a href="mailto:mrs.engineers.bd26@gmail.com" className="text-cyan-700 dark:text-cyan-400 hover:underline">
-                mrs.engineers.bd26@gmail.com
+              <a href="mailto:support@mrsengbd.com" className="text-cyan-700 dark:text-cyan-400 hover:underline">
+                support@mrsengbd.com
               </a>
             </div>
           </div>

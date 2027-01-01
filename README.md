@@ -112,7 +112,7 @@ To enable deployment to GitHub Pages:
 ## 7. Developer Contact
 
 - **Developer / Company**: MRS Engineers BD
-- **Contact Email**: [mrs.engineers.bd26@gmail.com](mailto:mrs.engineers.bd26@gmail.com)
+- **Contact Email**: [support@mrsengbd.com](mailto:support@mrsengbd.com)
 - **Issue Tracker**: [https://github.com/mdrajidul99/code-guard/issues](https://github.com/mdrajidul99/code-guard/issues)
 
 ---

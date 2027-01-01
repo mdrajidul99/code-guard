@@ -15,7 +15,7 @@ export const ContactView: React.FC<ContactViewProps> = () => {
   const [topic, setTopic] = useState<string>('General Inquiry');
   const [subjectDetails, setSubjectDetails] = useState<string>('');
 
-  const email = 'mrs.engineers.bd26@gmail.com';
+  const email = 'support@mrsengbd.com';
   const mailtoSubject = encodeURIComponent(`[CodeGuard] ${topic}${subjectDetails ? ` - ${subjectDetails}` : ''}`);
   const mailtoLink = `mailto:${email}?subject=${mailtoSubject}`;
 

@@ -101,11 +101,11 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
                 {isBn ? 'যোগাযোগের ইমেইল:' : 'Contact Email:'}
               </div>
               <a
-                href="mailto:mrs.engineers.bd26@gmail.com"
+                href="mailto:support@mrsengbd.com"
                 className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
               >
                 <Mail className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                <span className="break-all">mrs.engineers.bd26@gmail.com</span>
+                <span className="break-all">support@mrsengbd.com</span>
               </a>
             </div>
           </div>
